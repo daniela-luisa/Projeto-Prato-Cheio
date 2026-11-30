@@ -155,12 +155,23 @@ Como corrigir muda o comportamento, **não é refatoração** — fica para uma 
 
 ## Migração de SQLite para PostgreSQL
 
-*(seção do modelo da disciplina — preencher quando a migração da Unidade 3 for feita)*
-
-- **Motivo:** ver `docs/adr/0001-postgresql-como-banco.md`
-- **O que mudou:** (arquivos e o que neles)
-- **O que NÃO mudou:** (as regras de negócio? as rotas? os testes?)
+- **Motivo:** ver `docs/adr/0001-postgresql-como-banco.md` (acesso simultâneo pela rede e trava por linha no `aceitar`) e `docs/adr/0003-hospedagem-para-varias-cidades.md` (pool de conexões e índices).
+- **O que mudou:**
+  - `src/db.js`: o `node:sqlite` deu lugar ao `pg` (pool de conexões, lido de `DATABASE_URL`). O `query()` continua devolvendo `{ rows }` e converte os marcadores `?` para `$1`, `$2`…. O schema passou a `INTEGER GENERATED ALWAYS AS IDENTITY` (no lugar de `AUTOINCREMENT`) e ganhou dois índices (`status` e `criada_em`). `criada_em` continua texto no formato `AAAA-MM-DD HH:MM:SS` (UTC), o mesmo de antes.
+  - `package.json`: dependência `pg`; os scripts leem o `.env` (`--env-file-if-exists`).
+  - `.github/workflows/ci.yml`: serviço `postgres:16-alpine` e `DATABASE_URL`.
+  - `vitest.config.js`: os testes usam `DATABASE_URL` e rodam um arquivo por vez, porque agora todos compartilham o mesmo banco.
+  - `src/doacoes.js`: `aceitar` valida o id antes de ir ao banco. O PostgreSQL rejeita um id não numérico com um erro técnico (`invalid input syntax for type integer`), enquanto o SQLite apenas não achava a doação. A mensagem para o usuário continua a mesma de antes.
+  - `.env.example` e `README.md`: como subir o PostgreSQL e rodar.
+- **O que NÃO mudou:** `src/repositorio.js` (o SQL com `?` e a trava `WHERE … AND status = ?`), `src/app.js`, as rotas, os status HTTP, os textos de erro e os 52 testes anteriores (nenhum foi alterado).
 - **Evidência de que o comportamento se manteve:**
-  - testes antes da mudança: ___ passando
-  - testes depois da mudança: ___ passando
-  - link da execução do CI verde:
+  - testes antes da mudança (SQLite em memória): 52 passando
+  - testes depois da mudança (PostgreSQL 16): 56 passando (os 52 anteriores + 4 em `tests/postgres.test.js`), e 10 execuções seguidas sem falha
+  - a trava por linha, motivo do ADR 0001, tem teste próprio: cinco ONGs aceitando a mesma doação ao mesmo tempo, e só uma consegue. Estragando o UPDATE de propósito (sem a condição de status), o teste falha com 5 aceites em vez de 1
+  - o sistema completo foi executado em PostgreSQL (`npm run db:migrar`, `npm start`, `curl /api/saude` e o fluxo publicar → aceitar → recusar segundo aceite → entregador)
+  - link da execução do CI verde: (preencher com o link da execução do PR)
+
+**Diferenças entre os bancos que a migração expôs:**
+- **Id não numérico:** tratado em `doacoes.aceitar` (ver acima) e travado em `tests/postgres.test.js`.
+- **Ordem de listagem:** o PostgreSQL não garante ordem sem `ORDER BY`. O repositório já ordena por `criada_em, id` e `validade, id`, então o desempate por `id` passou a ser necessário de verdade (no SQLite era só uma garantia teórica, como registrado em *Limitações* acima).
+- **`DELETE` nos testes:** apaga os dados mas não reinicia a sequência do `id`, o mesmo comportamento do `AUTOINCREMENT` do SQLite.

@@ -61,10 +61,18 @@ export async function aceitar(id, ong) {
     throw new Error("ong é obrigatória");
   }
 
+  // Um id que não é número inteiro positivo nunca existe. Tratamos aqui, antes do
+  // banco: o PostgreSQL (diferente do SQLite) rejeitaria a consulta com um erro
+  // técnico ("invalid input syntax for type integer") que não deve chegar ao usuário.
+  const identificador = Number(id);
+  if (!Number.isSafeInteger(identificador) || identificador <= 0) {
+    throw new Error("doação não encontrada ou não está mais disponível");
+  }
+
   // repo.aceitar só atualiza a linha se ela ainda estiver 'disponivel'
   // (a trava contra corrida entre duas ONGs vive no SQL, não aqui).
   // Se não veio linha de volta, é porque a doação não existe ou já foi aceita.
-  const doacaoAtualizada = await repo.aceitar(id, ong);
+  const doacaoAtualizada = await repo.aceitar(identificador, ong);
   if (!doacaoAtualizada) {
     throw new Error("doação não encontrada ou não está mais disponível");
   }

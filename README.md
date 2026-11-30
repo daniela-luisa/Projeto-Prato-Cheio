@@ -15,44 +15,48 @@ Conecta doadores de alimentos excedentes a ONGs, antes que a comida se perca.
 
 ## Como rodar
 
-Requisito: **Node.js 22.13 ou superior**. Mais nada — o banco da Unidade 1 é SQLite, embutido no próprio Node.
+Requisitos: **Node.js 22.13 ou superior** e um **PostgreSQL** acessível por `DATABASE_URL` (a partir da Unidade 3 o banco é PostgreSQL; ver ADR 0001).
 
 > Esta é a **stack preferencial** da disciplina. Se o seu grupo optar por outra, registre o ADR de justificativa e garanta os mesmos compromissos: repositório público com CI verde, rota de saúde, testes por um comando, os três comandos documentados aqui no README e banco relacional migrado para PostgreSQL na Unidade 3.
 
+**1. Suba um PostgreSQL local** (um contêiner, com o mesmo usuário, senha e banco do CI):
+
 ```bash
-npm install       # só na primeira vez
-npm run db:migrar # cria o schema (arquivo dados.sqlite)
-npm start         # sobe em http://localhost:3000
-npm test          # roda os testes
-npm run dev       # sobe recarregando a cada alteração
+docker run -d --name pratocheio-db -p 5432:5432 \
+  -e POSTGRES_USER=pratocheio -e POSTGRES_PASSWORD=pratocheio -e POSTGRES_DB=pratocheio \
+  postgres:16-alpine
 ```
 
-Os testes usam SQLite **em memória**, então não sujam o banco de desenvolvimento.
+**2. Configure e rode:**
 
-> Ao rodar `npm test` o Node imprime `ExperimentalWarning: SQLite is an experimental feature`.
-> É esperado — o módulo embutido `node:sqlite` ainda é marcado como experimental. Não é erro e não reprova o CI.
+```bash
+cp .env.example .env   # define DATABASE_URL (só na primeira vez)
+npm install            # só na primeira vez
+npm run db:migrar      # cria o schema no PostgreSQL
+npm start              # sobe em http://localhost:3000
+npm test               # roda os testes
+npm run dev            # sobe recarregando a cada alteração
+```
 
-> **Atenção:** não deixe o repositório dentro de uma pasta sincronizada (OneDrive, Google Drive, Dropbox) nem em disco de rede. O SQLite precisa de trava de arquivo e nesses lugares falha com `disk I/O error`. Clone em uma pasta local comum, por exemplo `~/dev/`.
+Os testes rodam no **mesmo PostgreSQL** indicado em `DATABASE_URL` e apagam a tabela `doacoes` antes de cada teste. **Não aponte `DATABASE_URL` para um banco com dados que você queira manter** (use um banco só para desenvolvimento).
 
-## O banco: SQLite agora, PostgreSQL depois
+## O banco: PostgreSQL
 
 | Unidade | Banco | O que precisa instalar |
 |---|---|---|
-| 1 — Análise | **SQLite** (`node:sqlite`, embutido) | nada além do Node |
+| 1 — Análise | SQLite (`node:sqlite`, embutido) | nada além do Node |
 | 2 — Projeto | SQLite | nada |
-| 3 — Construção | **PostgreSQL** (após refatorar) | um PostgreSQL acessível — o caminho é escolha do grupo |
+| 3 — Construção | **PostgreSQL** (migrado, ADR 0001) | um PostgreSQL acessível por `DATABASE_URL` |
 
-A troca não é acidente de percurso: na Unidade 2 vocês registram a decisão em um **ADR** (alternativas, consequências, riscos) e na Unidade 3 executam a **refatoração** — com os testes existentes provando que o comportamento se manteve.
+O `src/db.js` foi o único arquivo de infraestrutura que mudou na migração: ele continua expondo `query()` devolvendo `{ rows }`, e o código do projeto segue escrevendo `?` como marcador de parâmetro (o `db.js` converte para `$1`, `$2`…). As regras de negócio e as rotas não mudaram.
 
-O `src/db.js` foi desenhado para isso: ele expõe `query()` devolvendo `{ rows }`, então a troca do banco fica contida nele e não vaza para as regras de negócio.
-
-**Como o PostgreSQL vai subir é decisão do grupo**, comparada no mesmo ADR: instalar o PostgreSQL na máquina, subir um contêiner, ou usar um serviço gerenciado gratuito (Neon, Supabase, Render). A disciplina não impõe o caminho — exige o banco alcançável por `DATABASE_URL`, o schema migrado e o CI verde. Cada opção tem custo e risco diferentes, e reconhecê-los é parte da decisão.
+Onde o PostgreSQL roda em cada ambiente está nos ADRs: contêiner no CI (ADR 0002) e serviço gerenciado em produção (ADR 0003). O registro da migração e a evidência de que o comportamento se manteve estão em `docs/refatoracoes.md`.
 
 ## Estrutura
 
 ```
 src/server.js        entrypoint (npm start)
-src/db.js            conexão e schema do banco (pronto)
+src/db.js            conexão (PostgreSQL) e schema do banco
 src/app.js           rotas da API
 src/doacoes.js       regras de negócio      <- implementar (U1)
 src/repositorio.js   acesso ao banco (SQL)  <- implementar (U1)
