@@ -1,0 +1,79 @@
+Execução local: 2026-12-01 23:30 · Node v22.14.0 · PostgreSQL 16 (contêiner postgres:16-alpine)
+$ npm test
+
+ RUN  v2.1.9 C:/Users/gusgb/Documents/GitHub/Projeto-Prato-Cheio
+
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > cancela a disponível sem apagar dados nem afetar outras doações
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > recusa cancelamento após aceite e preserva a ONG responsável
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > recusa novo cancelamento de uma doação já cancelada
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > informa erro ao cancelar uma doação inexistente
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > recusa o identificador inválido invalido sem alterar dados
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > recusa o identificador inválido -1 sem alterar dados
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > impede uma ONG de aceitar uma doação cancelada
+ ✓ tests/cancelamento.test.js > cancelar uma doação antes do aceite > permite apenas uma transição quando aceite e cancelamento concorrem
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > muda de aceita para retirada, mantém os dados e sai da lista de entregas
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa retirar uma doação que nenhuma ONG aceitou
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa retirar uma doação cancelada
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > informa erro ao retirar uma doação inexistente
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa o identificador inválido invalido sem alterar dados
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa o identificador inválido -1 sem alterar dados
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa o identificador inválido 0 sem alterar dados
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > recusa uma segunda confirmação de retirada
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > permite apenas uma retirada quando duas confirmações concorrem
+ ✓ tests/retirada.test.js > ONG confirma a retirada de uma doação aceita > impede cancelar ou aceitar de novo uma doação retirada
+ ✓ tests/doacoes.test.js > a aplicação sobe > responde na verificação de saúde
+ ✓ tests/doacoes.test.js > publicar e listar doações > recusa doação com quantidade zero
+ ✓ tests/doacoes.test.js > publicar e listar doações > recusa doação com validade em formato inválido
+ ✓ tests/doacoes.test.js > publicar e listar doações > mostra a doação publicada na lista de disponíveis
+ ✓ tests/doacoes.test.js > publicar e listar doações > recusa doação sem os campos obrigatórios
+ ✓ tests/doacoes.test.js > publicar e listar doações > recusa doação com validade já vencida
+ ✓ tests/doacoes.test.js > aceitar uma doação > marca a doação como aceita pela ONG
+ ✓ tests/doacoes.test.js > aceitar uma doação > remove a doação da lista de disponíveis depois de aceita
+ ✓ tests/doacoes.test.js > aceitar uma doação > recusa aceitar uma doação que já foi aceita por outra ONG
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { quantidade: '1', validade: '2099-01-01' } → "tipo, quantidade e validade são obrigatórios"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', validade: '2099-01-01' } → "tipo, quantidade e validade são obrigatórios"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', quantidade: '1' } → "tipo, quantidade e validade são obrigatórios"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', quantidade: '0', validade: '2099-01-01' } → "quantidade deve ser maior que zero"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', quantidade: '-5', validade: '2099-01-01' } → "quantidade deve ser maior que zero"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', quantidade: '1', validade: 'amanhã' } → "validade inválida"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > { tipo: 'Sopa', quantidade: '1', validade: '2020-01-01' } → "validade já vencida"
+ ✓ tests/regras.test.js > criarDoacao — mensagens de erro > com quantidade zero E validade vencida, reclama da quantidade primeiro
+ ✓ tests/regras.test.js > criarDoacao — o que hoje é aceito > aceita quantidade em texto livre ("dez porções")
+ ✓ tests/regras.test.js > criarDoacao — o que hoje é aceito > aceita quantidade com unidade ("10 porções") e grava o texto original
+ ✓ tests/regras.test.js > criarDoacao — validade no fuso do Brasil > aceita validade igual a hoje
+ ✓ tests/regras.test.js > criarDoacao — validade no fuso do Brasil > continua recusando validade de ontem
+ ✓ tests/regras.test.js > aceitar — regra da ONG obrigatória > recusa ONG vazia na camada de regras
+ ✓ tests/postgres.test.js > PostgreSQL — vários acessos simultâneos > só uma ONG consegue aceitar quando várias disputam a mesma doação
+ ✓ tests/postgres.test.js > PostgreSQL — diferenças em relação ao SQLite > aceitar com id não numérico recusa sem expor erro do banco
+ ✓ tests/postgres.test.js > PostgreSQL — diferenças em relação ao SQLite > mantém o formato de criada_em depois da migração
+ ✓ tests/postgres.test.js > PostgreSQL — diferenças em relação ao SQLite > não converte "?" que está dentro de texto entre aspas
+ ✓ tests/repositorio-transicoes.test.js > repo.aceitar > muda disponivel → aceita, grava a ONG e devolve a linha
+ ✓ tests/repositorio-transicoes.test.js > repo.aceitar > devolve undefined e não altera se o status é aceita
+ ✓ tests/repositorio-transicoes.test.js > repo.aceitar > devolve undefined e não altera se o status é cancelada
+ ✓ tests/repositorio-transicoes.test.js > repo.aceitar > devolve undefined para id inexistente
+ ✓ tests/repositorio-transicoes.test.js > repo.cancelar > muda disponivel → cancelada sem mexer na ONG
+ ✓ tests/repositorio-transicoes.test.js > repo.cancelar > devolve undefined e não altera se o status é aceita
+ ✓ tests/repositorio-transicoes.test.js > repo.cancelar > devolve undefined e não altera se o status é cancelada
+ ✓ tests/repositorio-transicoes.test.js > repo.listarAceitas > traz só aceitas, ordenadas por validade e depois id
+ ✓ tests/repositorio-transicoes.test.js > repo.listarDisponiveis > desempata pela ordem de id quando criada_em é igual
+ ✓ tests/rotas.test.js > rotas — caminho de sucesso > POST /api/doacoes responde 201 com a doação criada
+ ✓ tests/rotas.test.js > rotas — caminho de sucesso > POST /api/doacoes/:id/aceitar sem corpo usa a ONG padrão "ONG"
+ ✓ tests/rotas.test.js > rotas — caminho de sucesso > GET /api/entregas/disponiveis responde 200 e lista vazia sem aceitas
+ ✓ tests/rotas.test.js > rotas — qualquer exceção vira 400 { erro } > get /api/doacoes
+ ✓ tests/rotas.test.js > rotas — qualquer exceção vira 400 { erro } > post /api/doacoes
+ ✓ tests/rotas.test.js > rotas — qualquer exceção vira 400 { erro } > post /api/doacoes/1/aceitar
+ ✓ tests/rotas.test.js > rotas — qualquer exceção vira 400 { erro } > post /api/doacoes/1/cancelar
+ ✓ tests/rotas.test.js > rotas — qualquer exceção vira 400 { erro } > get /api/entregas/disponiveis
+ ✓ tests/entregas.test.js > entregador vê remessas aceitas > devolve lista vazia quando não há remessas aceitas
+ ✓ tests/entregas.test.js > entregador vê remessas aceitas > lista só as aceitas, com a ONG
+ ✓ tests/entregas.test.js > entregador vê remessas aceitas > ordena pela validade mais próxima
+ ✓ tests/entregas.test.js > entregador vê remessas aceitas > GET /api/entregas/disponiveis responde 200 com a lista
+ ✓ tests/repositorio.test.js > repositorio.listarDisponiveis > retorna apenas doações com status disponivel
+ ✓ tests/repositorio.test.js > repositorio.listarDisponiveis > devolve lista vazia quando não há disponíveis
+ ✓ tests/repositorio.test.js > repositorio.listarDisponiveis > ordena das mais antigas para as mais novas
+
+ Test Files  9 passed (9)
+      Tests  68 passed (68)
+   Start at  23:30:12
+   Duration  5.75s (transform 72ms, setup 0ms, collect 1.93s, tests 1.46s, environment 2ms, prepare 1.06s)
+

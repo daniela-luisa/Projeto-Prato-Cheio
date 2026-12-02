@@ -58,14 +58,16 @@ Onde o PostgreSQL roda em cada ambiente está nos ADRs: contêiner no CI (ADR 00
 src/server.js        entrypoint (npm start)
 src/db.js            conexão (PostgreSQL) e schema do banco
 src/app.js           rotas da API
-src/doacoes.js       regras de negócio      <- implementar (U1)
-src/repositorio.js   acesso ao banco (SQL)  <- implementar (U1)
+src/doacoes.js       regras de negócio
+src/repositorio.js   acesso ao banco (SQL)
+src/status.js        estados possíveis de uma doação
 public/index.html    interface (funciona no celular)
 tests/               testes automatizados
-docs/analise.md      documento de análise   (Trabalho 1)
+docs/historias/      análise (Trabalho 1) e histórias novas
 docs/projeto.md      documento de projeto   (Trabalho 2)
 docs/adr/            decisões arquiteturais (Trabalho 2)
 docs/validacao.md    validação e testes     (Trabalho 3)
+docs/evidencias/     saídas de testes e cenários de integração
 docs/refatoracoes.md refatorações feitas    (Trabalho 3)
 docs/demo.md         roteiro da demo        (Trabalho 3)
 docs/retrospectivas/ retrospectiva de cada iteração
@@ -88,13 +90,20 @@ peça a revisão de **outro integrante**. Só então faça o merge.
 
 ## O que já está pronto e o que falta
 
-Pronto: estrutura do projeto, interface básica, rota de saúde, **conexão com o banco e o schema** (`src/db.js`), CI configurado e um teste passando (prova que a aplicação sobe).
+**Pronto** (verificado em [`docs/validacao.md`](docs/validacao.md)):
 
-Falta (Trabalho 1 — walking skeleton): implementar `src/doacoes.js` (regras) e
-`src/repositorio.js` (SQL) para que a história zero funcione ponta a ponta —
-**um doador publica uma doação → uma ONG vê a doação → a ONG a aceita e ela sai da lista.**
-Os critérios de aceite estão em `tests/doacoes.test.js` como `it.todo`: troque cada um
-por um teste de verdade conforme implementa.
+| Funcionalidade | Rota |
+|---|---|
+| Doador publica doação (com validações de campos, quantidade e validade) | `POST /api/doacoes` |
+| ONG vê as doações disponíveis | `GET /api/doacoes` |
+| ONG aceita uma doação (só uma ONG leva, mesmo em disputa) | `POST /api/doacoes/:id/aceitar` |
+| Doador cancela antes do aceite | `POST /api/doacoes/:id/cancelar` |
+| Entregador vê as remessas aceitas | `GET /api/entregas/disponiveis` |
+| ONG confirma a retirada | `POST /api/doacoes/:id/retirar` |
+
+Tudo sobre PostgreSQL, com 68 testes automatizados e CI a cada push/PR.
+
+**Falta:** autenticação (hoje o nome da ONG é texto livre), limite de doações por ONG (regra 1), devolução automática após X horas sem retirada (regra 3), histórico de eventos com data e hora (Decisão 2 / RNF01) e expiração de doações vencidas. Detalhes e justificativas em [`docs/validacao.md`](docs/validacao.md).
 
 ## Uso de IA
 

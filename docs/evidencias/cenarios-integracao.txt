@@ -1,0 +1,106 @@
+Execução: 2026-12-01 23:30:20 · servidor: http://localhost:3000
+$ GET /api/saude 
+{"ok":true}
+-> HTTP 200
+
+
+==============================================================
+CENÁRIO 1 — Ciclo completo: publicar → ONG vê → aceita → entrega → retirada
+(funcionalidades: publicação, listagem, aceite, entregador, retirada)
+==============================================================
+$ GET /api/doacoes 
+[]
+-> HTTP 200
+
+$ POST /api/doacoes {"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31"}
+{"id":1,"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31","status":"disponivel","ong":null,"criada_em":"2026-12-02 02:30:20"}
+-> HTTP 201
+
+$ GET /api/doacoes 
+[{"id":1,"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31","status":"disponivel","ong":null,"criada_em":"2026-12-02 02:30:20"}]
+-> HTTP 200
+
+$ POST /api/doacoes/1/aceitar {"ong":"ONG Esperança"}
+{"id":1,"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02 02:30:20"}
+-> HTTP 200
+
+$ GET /api/doacoes 
+[]
+-> HTTP 200
+
+$ GET /api/entregas/disponiveis 
+[{"id":1,"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02 02:30:20"}]
+-> HTTP 200
+
+$ POST /api/doacoes/1/retirar 
+{"id":1,"tipo":"Sopa de legumes","quantidade":"20 porções","validade":"2026-12-31","status":"retirada","ong":"ONG Esperança","criada_em":"2026-12-02 02:30:20"}
+-> HTTP 200
+
+$ GET /api/entregas/disponiveis 
+[]
+-> HTTP 200
+
+
+==============================================================
+CENÁRIO 2 — Cancelamento x aceite entre doador e ONG
+(funcionalidades: cancelamento, aceite, regra de negócio 2)
+==============================================================
+$ POST /api/doacoes/2/cancelar 
+{"id":2,"tipo":"Pão francês","quantidade":"50 unidades","validade":"2026-12-31","status":"cancelada","ong":null,"criada_em":"2026-12-02 02:30:20"}
+-> HTTP 200
+
+# ONG tenta aceitar a doação que o doador acabou de cancelar:
+$ POST /api/doacoes/2/aceitar {"ong":"ONG Vida"}
+{"erro":"doação não encontrada ou não está mais disponível"}
+-> HTTP 400
+
+$ POST /api/doacoes/3/aceitar {"ong":"ONG Vida"}
+{"id":3,"tipo":"Arroz","quantidade":"5 kg","validade":"2026-12-31","status":"aceita","ong":"ONG Vida","criada_em":"2026-12-02 02:30:20"}
+-> HTTP 200
+
+# Doador tenta cancelar depois que a ONG aceitou:
+$ POST /api/doacoes/3/cancelar 
+{"erro":"doação já aceita. Entre em contato com a coordenação para solicitar o cancelamento"}
+-> HTTP 400
+
+$ GET /api/doacoes 
+[]
+-> HTTP 200
+
+
+==============================================================
+CENÁRIO 3 — Disputa: duas ONGs aceitam a mesma doação ao mesmo tempo
+(funcionalidades: aceite concorrente + trava do UPDATE no PostgreSQL)
+==============================================================
+$ POST /api/doacoes/4/aceitar (ONG A) e (ONG B) em paralelo
+ONG A: {"id":4,"tipo":"Frutas","quantidade":"3 caixas","validade":"2026-12-31","status":"aceita","ong":"ONG A","criada_em":"2026-12-02 02:30:21"}  -> HTTP 200
+ONG B: {"erro":"doação não encontrada ou não está mais disponível"}  -> HTTP 400
+
+
+==============================================================
+CENÁRIO 4 (ERRO) — Entradas inválidas são recusadas sem gravar nada
+==============================================================
+$ POST /api/doacoes {"tipo":"Leite","quantidade":"10 L","validade":"2026-11-30"}
+{"erro":"validade já vencida"}
+-> HTTP 400
+
+$ POST /api/doacoes {"tipo":"Leite"}
+{"erro":"tipo, quantidade e validade são obrigatórios"}
+-> HTTP 400
+
+$ POST /api/doacoes {"tipo":"Leite","quantidade":"0","validade":"2026-12-31"}
+{"erro":"quantidade deve ser maior que zero"}
+-> HTTP 400
+
+$ POST /api/doacoes/999/aceitar {"ong":"ONG Vida"}
+{"erro":"doação não encontrada ou não está mais disponível"}
+-> HTTP 400
+
+$ POST /api/doacoes/abc/retirar 
+{"erro":"identificador de doação inválido"}
+-> HTTP 400
+
+$ POST /api/doacoes/1/retirar 
+{"erro":"doação já foi retirada"}
+-> HTTP 400
+

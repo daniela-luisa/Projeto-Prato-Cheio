@@ -64,6 +64,11 @@ export async function cancelar(id) {
   return transicionar(id, { de: STATUS.DISPONIVEL, para: STATUS.CANCELADA });
 }
 
+// ONG confirma a retirada: aceita → retirada (a ONG que aceitou continua gravada).
+export async function retirar(id) {
+  return transicionar(id, { de: STATUS.ACEITA, para: STATUS.RETIRADA });
+}
+
 export async function listarAceitas() {
   const { rows } = await query(
     'SELECT * FROM doacoes WHERE status = ? ORDER BY validade, id',

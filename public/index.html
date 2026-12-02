@@ -77,7 +77,20 @@
         const detalhes = document.createElement('div');
         detalhes.textContent = `ONG: ${r.ong} · vence em ${r.validade}`;
 
-        li.append(titulo, detalhes);
+        const retirar = document.createElement('button');
+        retirar.textContent = 'Confirmar retirada';
+        retirar.onclick = async () => {
+          if (!window.confirm('Confirmar que esta doação foi retirada?')) return;
+          try {
+            await requisitar(`/api/doacoes/${r.id}/retirar`, { method: 'POST' });
+            avisar('Retirada confirmada.');
+            await carregar();
+          } catch (erro) {
+            avisar(erro.message);
+          }
+        };
+
+        li.append(titulo, detalhes, retirar);
         lista.appendChild(li);
       }
     }

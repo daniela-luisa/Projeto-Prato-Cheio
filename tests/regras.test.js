@@ -1,7 +1,7 @@
 // Testes de caracterização das regras de negócio (src/doacoes.js).
 // Escritos ANTES da Refatoração 2 para travar a ORDEM das validações e o
 // TEXTO exato de cada mensagem de erro — os testes antigos só checavam o 400.
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, afterAll } from 'vitest';
 import { migrar, limparBanco, encerrar } from '../src/db.js';
 import * as doacoes from '../src/doacoes.js';
 
@@ -50,6 +50,35 @@ describe('criarDoacao — o que hoje é aceito', () => {
       tipo: 'Sopa', quantidade: '10 porções', validade: validadeFutura(),
     });
     expect(criada.quantidade).toBe('10 porções');
+  });
+});
+
+// Bug registrado em docs/refatoracoes.md: no fuso do Brasil (UTC−3), a validade
+// de hoje era recusada como vencida. No CI (UTC) o bug não aparecia, por isso o
+// teste força o fuso de Brasília.
+describe('criarDoacao — validade no fuso do Brasil', () => {
+  const fusoOriginal = process.env.TZ;
+  beforeEach(() => { process.env.TZ = 'America/Sao_Paulo'; });
+  afterEach(() => {
+    if (fusoOriginal === undefined) delete process.env.TZ;
+    else process.env.TZ = fusoOriginal;
+  });
+
+  function dataLocal(diasAPartirDeHoje) {
+    const data = new Date();
+    data.setDate(data.getDate() + diasAPartirDeHoje);
+    return data.toLocaleDateString('sv'); // AAAA-MM-DD no fuso local
+  }
+
+  it('aceita validade igual a hoje', async () => {
+    const criada = await doacoes.criarDoacao({ tipo: 'Sopa', quantidade: '1', validade: dataLocal(0) });
+    expect(criada.status).toBe('disponivel');
+  });
+
+  it('continua recusando validade de ontem', async () => {
+    await expect(
+      doacoes.criarDoacao({ tipo: 'Sopa', quantidade: '1', validade: dataLocal(-1) })
+    ).rejects.toThrow('validade já vencida');
   });
 });
 

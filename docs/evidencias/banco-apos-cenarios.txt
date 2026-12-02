@@ -1,0 +1,8 @@
+ id |      tipo       | quantidade  |  status   |      ong      
+----+-----------------+-------------+-----------+---------------
+  1 | Sopa de legumes | 20 porções  | retirada  | ONG Esperança
+  2 | Pão francês     | 50 unidades | cancelada | 
+  3 | Arroz           | 5 kg        | aceita    | ONG Vida
+  4 | Frutas          | 3 caixas    | aceita    | ONG A
+(4 rows)
+

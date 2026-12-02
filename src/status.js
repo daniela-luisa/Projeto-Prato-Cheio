@@ -9,4 +9,5 @@ export const STATUS = Object.freeze({
   DISPONIVEL: 'disponivel',
   ACEITA: 'aceita',
   CANCELADA: 'cancelada',
+  RETIRADA: 'retirada',
 });
