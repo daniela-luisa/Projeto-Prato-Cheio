@@ -84,5 +84,5 @@ Deixe abertos: o navegador em `http://localhost:3000`, um terminal na pasta do p
 
 ## Testado por
 
-Outro integrante executou este roteiro sem ajuda: **[nome]**, em **[data]**.
+Outro integrante executou este roteiro sem ajuda: **[Adrian]**, em **[02/12/26]**.
 Se ele travou em algum passo, o roteiro está incompleto — corrija antes de entregar.
