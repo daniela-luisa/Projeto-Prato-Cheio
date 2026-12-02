@@ -11,7 +11,7 @@ Critérios copiados de [`docs/historias/analise.md`](historias/analise.md) (seç
 | [`evidencias/testes.txt`](evidencias/testes.txt) | Saída do `npm test`: **68 testes, 9 arquivos, todos passando** no PostgreSQL | `npm test` (ver README) |
 | [`evidencias/cenarios-integracao.txt`](evidencias/cenarios-integracao.txt) | Requisições HTTP reais contra o servidor no ar (`npm start`), com status e corpo de cada resposta | `bash docs/evidencias/cenarios-integracao.sh` |
 | [`evidencias/banco-apos-cenarios.txt`](evidencias/banco-apos-cenarios.txt) | Estado da tabela `doacoes` no PostgreSQL depois dos cenários | `SELECT id, tipo, quantidade, status, ong FROM doacoes` |
-| CI no GitHub Actions | O mesmo `npm test` + subida da aplicação, a cada push e PR, com um PostgreSQL de serviço ([`ci.yml`](../.github/workflows/ci.yml)) | aba **Actions** do repositório — link do run verde: **[colar aqui]** |
+| CI no GitHub Actions | O mesmo `npm test` + subida da aplicação, a cada push e PR, com um PostgreSQL de serviço ([`ci.yml`](../.github/workflows/ci.yml)) | aba **Actions** do repositório — run verde do PR #25 ([#57](https://github.com/daniela-luisa/Projeto-Prato-Cheio/actions/runs/46798041924)) e da `main` depois do merge ([#58](https://github.com/daniela-luisa/Projeto-Prato-Cheio/actions/runs/46798609398)) |
 
 ## Critérios de aceite da Unidade 1
 

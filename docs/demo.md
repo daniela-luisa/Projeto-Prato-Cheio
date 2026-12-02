@@ -6,19 +6,27 @@
 
 Requisitos: Node.js 22.13+ e Docker Desktop **aberto** (ícone da baleia parado na bandeja).
 
-```bash
-docker run -d --name pratocheio-db -p 5432:5432 \
-  -e POSTGRES_USER=pratocheio -e POSTGRES_PASSWORD=pratocheio -e POSTGRES_DB=pratocheio \
-  postgres:16-alpine
-cp .env.example .env
+Rode um comando por vez, na pasta do projeto, no cmd ou no PowerShell (no Mac/Linux, troque `copy` por `cp`):
+
+```
+docker run -d --name pratocheio-db -p 5433:5432 -e POSTGRES_USER=pratocheio -e POSTGRES_PASSWORD=pratocheio -e POSTGRES_DB=pratocheio postgres:16-alpine
+copy .env.example .env
 npm install
 npm run db:migrar
-npm start            # deixe rodando; abra http://localhost:3000
+npm start
 ```
 
-> **Se a porta 5432 já estiver ocupada** (um PostgreSQL instalado na máquina), suba o contêiner com `-p 5433:5432` e troque a porta no `.env` para `5433`. Não aponte para um banco com dados reais: `npm test` apaga a tabela `doacoes`.
->
-> **Para começar com a lista vazia:** `docker exec pratocheio-db psql -U pratocheio -c "TRUNCATE doacoes RESTART IDENTITY"`
+Deixe o `npm start` rodando e abra http://localhost:3000. Para os comandos do roteiro (passos 8, 10 e 11), abra **um segundo terminal**.
+
+**Se der erro:**
+
+| Erro | O que fazer |
+|---|---|
+| `Conflict. The container name "/pratocheio-db" is already in use` | O banco já existe: `docker start pratocheio-db` |
+| `ECONNREFUSED` | O banco não está no ar: `docker start pratocheio-db`. Se continuar, feche o terminal e abra outro (a extensão de Python do VS Code copia um `.env` antigo para dentro do terminal) |
+| `EADDRINUSE ... 3000` | Já tem um `npm start` rodando em outro terminal: feche-o |
+
+**Para repetir a demo do zero** (depois do `db:migrar`): `docker exec pratocheio-db psql -U pratocheio -c "TRUNCATE doacoes RESTART IDENTITY"`
 
 Deixe abertos: o navegador em `http://localhost:3000`, um terminal na pasta do projeto e a aba **Actions** do GitHub com o último run verde.
 
@@ -68,7 +76,7 @@ Deixe abertos: o navegador em `http://localhost:3000`, um terminal na pasta do p
 
 **2:30 — Evidências e limitações**
 
-11. No terminal: `npm test` → **68 testes passando** (ou mostrar a aba Actions com o CI verde).
+11. No segundo terminal: `npm test` → **68 testes passando** (ou mostrar a aba Actions com o CI verde). Deixe para o fim: os testes apagam as doações da demo e deixam duas de teste ("Nova" e "Antiga") no banco.
 12. Falar as limitações (detalhes em [validacao.md](validacao.md)):
     - **Não há login:** qualquer um pode aceitar ou cancelar qualquer doação; o nome da ONG é texto livre.
     - **Não implementado:** limite de doações por ONG (regra 1) e devolução automática após X horas sem retirada (regra 3).

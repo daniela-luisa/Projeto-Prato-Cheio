@@ -21,7 +21,7 @@ jobs:
           POSTGRES_PASSWORD: pratocheio
           POSTGRES_DB: pratocheio
         ports:
-          - 5432:5432
+          - 5433:5432
         options: >-
           --health-cmd="pg_isready -U pratocheio"
           --health-interval=5s
@@ -29,7 +29,7 @@ jobs:
           --health-retries=10
 
     env:
-      DATABASE_URL: postgres://pratocheio:pratocheio@localhost:5432/pratocheio
+      DATABASE_URL: postgres://pratocheio:pratocheio@localhost:5433/pratocheio
 
     steps:
       - uses: actions/checkout@v4
