@@ -19,24 +19,26 @@ Requisitos: **Node.js 22.13 ou superior** e um **PostgreSQL** acessível por `DA
 
 > Esta é a **stack preferencial** da disciplina. Se o seu grupo optar por outra, registre o ADR de justificativa e garanta os mesmos compromissos: repositório público com CI verde, rota de saúde, testes por um comando, os três comandos documentados aqui no README e banco relacional migrado para PostgreSQL na Unidade 3.
 
-**1. Suba um PostgreSQL local** (um contêiner, com o mesmo usuário, senha e banco do CI):
+Os comandos funcionam iguais no cmd e no PowerShell (no Mac/Linux, troque `copy` por `cp`).
 
-```bash
-docker run -d --name pratocheio-db -p 5432:5432 \
-  -e POSTGRES_USER=pratocheio -e POSTGRES_PASSWORD=pratocheio -e POSTGRES_DB=pratocheio \
-  postgres:16-alpine
+**1. Na primeira vez** (com o Docker Desktop aberto):
+
+```
+docker run -d --name pratocheio-db -p 5433:5432 -e POSTGRES_USER=pratocheio -e POSTGRES_PASSWORD=pratocheio -e POSTGRES_DB=pratocheio postgres:16-alpine
+copy .env.example .env
+npm install
+npm run db:migrar
 ```
 
-**2. Configure e rode:**
+**2. Para rodar:**
 
-```bash
-cp .env.example .env   # define DATABASE_URL (só na primeira vez)
-npm install            # só na primeira vez
-npm run db:migrar      # cria o schema no PostgreSQL
-npm start              # sobe em http://localhost:3000
-npm test               # roda os testes
-npm run dev            # sobe recarregando a cada alteração
 ```
+npm start
+```
+
+Abra http://localhost:3000. Outros comandos: `npm test` (testes) e `npm run dev` (recarrega a cada alteração). Depois de reiniciar o computador, suba o banco de novo com `docker start pratocheio-db`.
+
+O contêiner usa a porta **5433** (e não a padrão 5432) para não colidir com um PostgreSQL que já esteja instalado na máquina.
 
 Os testes rodam no **mesmo PostgreSQL** indicado em `DATABASE_URL` e apagam a tabela `doacoes` antes de cada teste. **Não aponte `DATABASE_URL` para um banco com dados que você queira manter** (use um banco só para desenvolvimento).
 
