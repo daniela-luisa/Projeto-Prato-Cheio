@@ -36,7 +36,7 @@ Esta história fecha esse ciclo. A escolha é uma **suposição de trabalho, a s
 | Persistência | `src/repositorio.js` | `retirar(id)` |
 | Interface | `public/index.html` | Seção "Aguardando retirada", botão "Confirmar retirada", confirmação e mensagens de sucesso e erro |
 | Diagrama | `docs/estados.md` | Nova transição `aceita → retirada` |
-| Testes | `tests/retirada.test.js` | Integração com API real e SQLite em memória |
+| Testes | `tests/retirada.test.js` | Integração com API real e PostgreSQL |
  
 **Como a concorrência é resolvida.** Seguindo o padrão do cancelamento, a alteração ocorre em um único `UPDATE` parametrizado com a condição `WHERE id = ? AND status = 'aceita'`. Se a escrita não alterar nenhuma linha, uma consulta posterior apenas identifica a mensagem de recusa adequada. Não há consulta prévia usada para autorizar a alteração.
  
@@ -68,7 +68,7 @@ Depois, em http://localhost:3000:
 ## Compatibilidade com as decisões do repositório
  
 - **Decisão 1** continua válida: aceite e cancelamento só alteram a doação que ainda está disponível. A retirada é a única transição que parte de `aceita`.
-- **ADR 0001**: esta entrega da Unidade 2 usa SQLite, como definido no README. Nenhuma migração de banco é necessária.
+- **ADR 0001**: implementada no Trabalho 3, já sobre PostgreSQL. A coluna `status` é `TEXT`, então o novo valor `retirada` não exige migração de schema.
 - **Decisão 2 e RNF01**: a história **não** registra data e hora da retirada nem implementa a tabela imutável de eventos. Só o status muda.
 ## Limites e revisão
  
@@ -78,13 +78,15 @@ Depois, em http://localhost:3000:
  
 **Fora desta implementação:** expiração, liberação após X horas, limite por ONG, notificação ao doador e histórico de eventos.
  
-**Uso de IA.** Esta especificação foi preparada com apoio de IA e não foi conferida contra o código nem contra `docs/analise.md`.
+**Uso de IA.** Esta especificação foi preparada com apoio de IA. A implementação do Trabalho 3 também teve apoio de IA e foi conferida contra o código, o schema e `docs/historias/analise.md` (que não tem história de retirada; a mais próxima é a regra de negócio 3).
+
+**Situação (Trabalho 3):** implementada. A seção "Aguardando retirada" não foi criada como tela separada: o botão "Confirmar retirada" fica na lista "Remessas para entrega", que já mostra exatamente as doações `aceita` (`GET /api/entregas/disponiveis`).
  
 ### Pendências antes de implementar
  
-- [ ] Confirmar o nome real do status de doação aceita no schema (`src/db.js`); aqui assumido como `aceita`
-- [ ] Verificar em `src/app.js` se a listagem existente aceita filtro por status ou se é preciso criar uma rota para doações aceitas
-- [ ] Conferir se `docs/analise.md` já tem história para a retirada
+- [x] Confirmar o nome real do status de doação aceita no schema (`src/db.js`); aqui assumido como `aceita`
+- [x] Verificar em `src/app.js` se a listagem existente aceita filtro por status ou se é preciso criar uma rota para doações aceitas
+- [x] Conferir se `docs/analise.md` já tem história para a retirada
 - [ ] Confirmação do escopo pelo grupo
 ### Pendências antes do merge
  

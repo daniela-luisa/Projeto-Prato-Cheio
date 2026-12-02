@@ -27,11 +27,16 @@ function exigirQuantidadePositiva(quantidade) {
 
 // Critério de aceite: "Tentativa de publicar doação vencida".
 // Comparamos só a data (sem hora) pra não rejeitar uma validade == hoje.
+// 'AAAA-MM-DD' puro seria lido como meia-noite UTC (21h do dia anterior no
+// Brasil) e a validade de hoje viraria "vencida"; por isso lemos no fuso local,
+// o mesmo de `hoje`. Bug registrado em docs/refatoracoes.md.
 function exigirValidadeNaoVencida(validade) {
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
 
-  const dataValidade = new Date(validade);
+  const dataValidade = /^\d{4}-\d{2}-\d{2}$/.test(validade)
+    ? new Date(`${validade}T00:00:00`)
+    : new Date(validade);
   if (isNaN(dataValidade.getTime())) {
     throw new Error("validade inválida");
   }
@@ -97,6 +102,32 @@ export async function cancelar(id) {
     throw new Error("doação já aceita. Entre em contato com a coordenação para solicitar o cancelamento");
   }
   throw new Error("doação não está mais disponível para cancelamento");
+}
+
+// História "Retirar doação" — a ONG confirma que retirou a doação que aceitou.
+// Mesmo padrão do cancelar: a trava contra corrida é o UPDATE condicional
+// (só altera se ainda estiver 'aceita'); a consulta depois serve só para
+// escolher a mensagem de recusa.
+export async function retirar(id) {
+  const identificador = Number(id);
+  if (!Number.isSafeInteger(identificador) || identificador <= 0) {
+    throw new Error("identificador de doação inválido");
+  }
+
+  const doacaoRetirada = await repo.retirar(identificador);
+  if (doacaoRetirada) return doacaoRetirada;
+
+  const existente = await repo.buscarPorId(identificador);
+  if (!existente) {
+    throw new Error("doação não encontrada");
+  }
+  if (existente.status === STATUS.DISPONIVEL) {
+    throw new Error("doação ainda não foi aceita por uma ONG");
+  }
+  if (existente.status === STATUS.RETIRADA) {
+    throw new Error("doação já foi retirada");
+  }
+  throw new Error("doação cancelada não pode ser retirada");
 }
 
 export async function listarAceitas() {

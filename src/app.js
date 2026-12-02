@@ -31,6 +31,8 @@ export function criarApp() {
 
   app.post('/api/doacoes/:id/cancelar', responder(req => doacoes.cancelar(req.params.id)));
 
+  app.post('/api/doacoes/:id/retirar', responder(req => doacoes.retirar(req.params.id)));
+
   app.get('/api/entregas/disponiveis', responder(() => doacoes.listarAceitas()));
 
   return app;

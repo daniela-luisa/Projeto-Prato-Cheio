@@ -137,6 +137,8 @@ Verificações extras no estado final:
 
 ## Bug encontrado durante a análise (não corrigido aqui)
 
+> **Atualização (Trabalho 3):** corrigido depois, fora das refatorações, com a correção sugerida abaixo. O teste `criarDoacao — validade no fuso do Brasil` em `tests/regras.test.js` força `TZ=America/Sao_Paulo`; ele falhava antes da correção e passa depois.
+
 **Validade "hoje" é rejeitada no fuso do Brasil.** Em `exigirValidadeNaoVencida`, `new Date('2026-11-18')` é interpretado como meia-noite **UTC**, que no Brasil (UTC−3) é 21h do dia **anterior**; já `hoje` é meia-noite **local**. Resultado: com `TZ=America/Sao_Paulo`, uma doação com validade de hoje recebe `"validade já vencida"`. No CI (servidor em UTC) não aparece, por isso a suíte passa.
 
 Como corrigir muda o comportamento, **não é refatoração** — fica para uma história/PR próprio, com um teste que rode com o relógio fixo em horário de Brasília. Correção sugerida: montar a data como local, `new Date(validade + 'T00:00:00')`, e validar o formato `AAAA-MM-DD`.

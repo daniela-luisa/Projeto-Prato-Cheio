@@ -7,7 +7,7 @@ está preservada em [original-ia/ia-estados.md](original-ia/ia-estados.md).
 ## Diagrama
 
 Publicação, aceite e cancelamento antes do aceite estão implementados nesta
-revisão. Retirada e seu encerramento são planejados; Vencida e seu encerramento
+revisão; a retirada foi implementada no Trabalho 3. Vencida e seu encerramento
 são propostas da revisão crítica, ainda sem implementação. O retorno após o
 prazo permanece planejado. `X` é um prazo não definido pelo grupo.
 
@@ -18,18 +18,20 @@ stateDiagram-v2
     state "Disponível" as Disponivel
     state "Aceita" as Aceita
     state "Cancelada" as Cancelada
-    state "Retirada (planejado)" as Retirada
+    state "Retirada" as Retirada
     state "Vencida (proposta)" as Vencida
 
     Disponivel : status = disponivel
     Aceita : status = aceita
     Aceita : ONG registrada na doação
     Cancelada : status = cancelada
+    Retirada : status = retirada
+    Retirada : ONG mantida no registro
 
     [*] --> Disponivel : publicar [dados válidos]
     Disponivel --> Aceita : aceitar
     Disponivel --> Cancelada : cancelar
-    Aceita --> Retirada : PLANEJADO - retirar
+    Aceita --> Retirada : retirar
     Aceita --> Disponivel : PLANEJADO - prazo X
     Disponivel --> Vencida : PROPOSTA - expirar
 
@@ -59,7 +61,7 @@ encerramento do ciclo de vida; não significa apagar o registro do banco.
 | Aceitar | Atualiza para `aceita` e registra `ong` somente se o registro ainda estiver `disponivel`. O `UPDATE` condicional protege contra dois aceites da mesma doação. | Implementado em `aceitar`. |
 | Recusar novo aceite | Doação inexistente ou fora de `disponivel` não é atualizada; a API responde com erro. A recusa não é uma transição para outro estado nem uma transição de saída e reentrada em Aceita. | Implementado nas camadas de repositório, regra e API. |
 | Cancelar antes do aceite | Atualiza para `cancelada` apenas se o registro ainda estiver `disponivel`. Mantém o registro e o remove da listagem de disponíveis. Doação aceita não pode ser cancelada por essa operação. | Implementado nesta revisão por `POST /api/doacoes/:id/cancelar`, com atualização condicional no repositório. |
-| Confirmar retirada | Encerra a doação que foi aceita pela ONG. | Comportamento de projeto; sem rota ou implementação de retirada. |
+| Confirmar retirada | Atualiza para `retirada` apenas se o registro ainda estiver `aceita`, mantendo a ONG. Doação disponível, cancelada ou já retirada é recusada; retirada não pode ser cancelada nem aceita de novo. | Implementado no Trabalho 3 por `POST /api/doacoes/:id/retirar`, com atualização condicional no repositório e testes em `tests/retirada.test.js`. |
 | Liberar após o prazo | Uma doação aceita e não retirada volta a Disponível após `X` horas, desde que ainda esteja dentro da validade. Será necessário liberar também a associação com a ONG. | Planejado; ainda não há prazo configurado, instante de aceite persistido ou rotina de liberação. A guarda de validade é parte da correção proposta. |
 | Expirar | Uma doação disponível passa a Vencida quando ultrapassa a validade; não pode voltar para a lista. | Proposta da revisão crítica; sem persistência desse estado ou rotina de expiração. |
 
@@ -108,7 +110,7 @@ além de definir como tratar a doação que venceu durante a reserva.
 | Prazo e retirada | [Análise, regra de negócio 3](analise.md); [Decisão 3 do projeto](projeto.md). A retirada também aparece nos eventos previstos pela Decisão 2 e pelo RNF01. |
 | Proposta Vencida e recusa sem autotransição | [Revisão crítica da Parte 3, PR #10](https://github.com/daniela-luisa/Projeto-Prato-Cheio/pull/10), problemas 3 e 4. Vencida precisa de uma história e testes próprios antes de ser considerada implementada. A guarda de validade na liberação é uma inferência adicional, explicitada acima. |
 | Histórico | [Risco 1 da análise](analise.md), [Decisão 2 e RNF01 do projeto](projeto.md): a tabela de eventos é planejada. O código atual atualiza a mesma linha de `doacoes`; o diagrama não afirma que já há histórico auditável. |
-| Banco e hospedagem | [ADR 0001](adr/0001-postgresql-como-banco.md) e [ADR 0003](adr/0003-hospedagem-para-varias-cidades.md), que substitui o [ADR 0002](adr/0002-hospedagem-do-postgresql.md). Essas decisões não criam novos estados de negócio. O código conferido ainda usa SQLite. |
+| Banco e hospedagem | [ADR 0001](adr/0001-postgresql-como-banco.md) e [ADR 0003](adr/0003-hospedagem-para-varias-cidades.md), que substitui o [ADR 0002](adr/0002-hospedagem-do-postgresql.md). Essas decisões não criam novos estados de negócio. O código usa PostgreSQL desde o PR #24. |
 
 **Divergência documental encontrada:** a seção 5 de `analise.md` descreve o
 aceite como uma próxima fatia, e o README ainda apresenta funções como pendentes.
